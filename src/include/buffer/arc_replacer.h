@@ -34,6 +34,12 @@ struct FrameStatus {
   frame_id_t frame_id_;
   bool evictable_;
   ArcStatus arc_status_;
+
+  // alive 节点：有效
+  std::list<frame_id_t>::iterator alive_iter_;
+  // ghost 节点：有效
+  std::list<page_id_t>::iterator ghost_iter_;
+  
   FrameStatus(page_id_t pid, frame_id_t fid, bool ev, ArcStatus st)
       : page_id_(pid), frame_id_(fid), evictable_(ev), arc_status_(st) {}
 };
@@ -62,6 +68,16 @@ class ArcReplacer {
 
  private:
   // TODO(student): implement me! You can replace or remove these member variables as you like.
+
+  // 辅助：从 alive 列表删除，不进 ghost
+  void RemoveAliveEntry(frame_id_t frame_id);
+  // 辅助：把一个 alive 节点移动到对应 ghost 列表
+  void MoveToGhost(frame_id_t frame_id);
+  // 辅助：调整 p (mru_target_size_)，MRU ghost 命中
+  void AdjustPOnMruGhostHit();
+  // 辅助：调整 p，MFU ghost 命中
+  void AdjustPOnMfuGhostHit();
+
   std::list<frame_id_t> mru_;
   std::list<frame_id_t> mfu_;
   std::list<page_id_t> mru_ghost_;
@@ -88,3 +104,4 @@ class ArcReplacer {
 };
 
 }  // namespace bustub
+
